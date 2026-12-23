@@ -1,8 +1,1083 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+
 <title>映記 My Cinema</title>
-<h1>映記 My Cinema</h1>
-<p>一款用來記錄電影與劇集的個人影視日記 App。目前開發中。</p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+</script>
+
+<style>
+* {
+  box-sizing:border-box;
+}
+
+:root {
+  --bg:#f5f5f7;
+  --card:#ffffff;
+  --text:#1d1d1f;
+  --muted:#737379;
+  --blue:#007aff;
+  --line:#e6e6eb;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,
+    "Noto Sans TC",Arial,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+[hidden] {
+  display:none!important;
+}
+
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:24px 18px 110px;
+}
+
+h1 {
+  font-size:34px;
+  letter-spacing:-1px;
+  margin:10px 0;
+}
+
+h2 {
+  font-size:21px;
+  margin:26px 0 14px;
+}
+
+p {
+  line-height:1.6;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:14px;
+}
+
+.card {
+  background:var(--card);
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 3px 16px #00000005;
+}
+
+button,input,select,textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:15px;
+  background:#e9e9ee;
+  color:var(--text);
+  min-height:44px;
+  padding:12px 16px;
+}
+
+button:active {
+  opacity:.7;
+}
+
+button:disabled {
+  opacity:.5;
+}
+
+.primary {
+  background:var(--blue);
+  color:white;
+  width:100%;
+  font-weight:600;
+}
+
+.danger {
+  background:#fff0f0;
+  color:#d70015;
+}
+
+input,select,textarea {
+  display:block;
+  width:100%;
+  border:1px solid var(--line);
+  background:#f6f6f8;
+  border-radius:14px;
+  padding:13px;
+  min-height:46px;
+  margin:8px 0 14px;
+  color:var(--text);
+}
+
+input[type=checkbox] {
+  display:inline-block;
+  width:20px;
+  min-height:20px;
+  vertical-align:middle;
+  margin:12px 9px 12px 0;
+}
+
+input:focus,textarea:focus,select:focus {
+  outline:2px solid #007aff55;
+}
+
+label {
+  font-size:14px;
+  font-weight:500;
+}
+
+.row {
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.row>* {
+  min-width:0;
+  flex:1;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:20px 0;
+}
+
+.stat {
+  text-align:center;
+  background:white;
+  border-radius:20px;
+  padding:20px 4px;
+}
+
+.stat strong {
+  font-size:28px;
+  display:block;
+  margin-bottom:5px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px 12px;
+}
+
+.movie {
+  padding:0;
+  background:transparent;
+  text-align:left;
+  min-width:0;
+  align-self:start;
+}
+
+.poster {
+  width:100%;
+  aspect-ratio:2/3;
+  border-radius:15px;
+  object-fit:cover;
+  display:block;
+  background:#e4e4e9;
+  box-shadow:0 5px 12px #00000012;
+}
+
+.fallback {
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  color:#777;
+}
+
+.movieTitle {
+  font-size:14px;
+  font-weight:600;
+  margin:9px 0 4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.movie small {
+  font-size:12px;
+  color:var(--muted);
+}
+
+progress {
+  width:100%;
+  height:6px;
+  display:block;
+  margin-top:6px;
+  accent-color:var(--blue);
+}
+
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#ffffffed;
+  backdrop-filter:blur(24px);
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  border-top:1px solid var(--line);
+  padding:8px 8px
+    calc(8px + env(safe-area-inset-bottom));
+  z-index:5;
+}
+
+nav button {
+  background:none;
+  color:var(--muted);
+  font-size:12px;
+  padding:6px;
+  flex:1;
+  max-width:160px;
+}
+
+nav b {
+  font-size:23px;
+  display:block;
+  margin-bottom:4px;
+}
+
+nav .active {
+  color:var(--blue);
+}
+
+dialog {
+  width:min(94%,520px);
+  max-height:90dvh;
+  border:0;
+  border-radius:26px;
+  padding:22px;
+  background:white;
+  color:var(--text);
+  overflow:auto;
+}
+
+dialog::backdrop {
+  background:#0006;
+  backdrop-filter:blur(5px);
+}
+
+#login {
+  max-width:420px;
+  margin:8vh auto;
+}
+
+#login .logo {
+  font-size:48px;
+}
+
+#login button {
+  margin-top:10px;
+}
+
+#notice {
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#1d1d1f;
+  color:white;
+  padding:12px 22px;
+  border-radius:22px;
+  z-index:10;
+  width:max-content;
+  max-width:90vw;
+}
+
+#editorPoster {
+  width:110px;
+  margin:10px auto;
+}
+
+#editorTitle {
+  text-align:center;
+}
+
+#overview {
+  font-size:14px;
+  color:var(--muted);
+  max-height:120px;
+  overflow:auto;
+}
+
+#errorText {
+  color:#d70015;
+}
+
+.empty {
+  color:var(--muted);
+  text-align:center;
+  padding:45px 10px;
+  grid-column:1/-1;
+}
+
+@media(min-width:600px) {
+  main {
+    padding:34px 32px 110px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:24px 18px;
+  }
+
+  .stat {
+    padding:25px;
+  }
+}
+
+@media(min-width:950px) {
+  .grid {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<section id="login" class="card">
+  <div class="logo">🎬</div>
+  <h1>映記</h1>
+  <p class="muted">每一部作品，都值得被記住。</p>
+
+  <label for="email">電郵地址</label>
+  <input id="email" type="email" autocomplete="email"
+    placeholder="you@example.com">
+
+  <label for="password">密碼</label>
+  <input id="password" type="password"
+    autocomplete="current-password" placeholder="請輸入密碼">
+
+  <button id="signIn" class="primary">登入</button>
+  <button id="signUp" style="width:100%">建立新帳戶</button>
+  <p id="loginMsg" class="muted" role="status"></p>
+</section>
+
+<section id="app" hidden>
+  <h1 id="pageTitle">映記</h1>
+  <p class="muted" id="subtitle">今天想看些甚麼？</p>
+
+  <section id="homePage">
+    <button id="openSearch" class="primary">＋ 搜尋及新增作品</button>
+    <div class="stats" id="homeStats"></div>
+
+    <h2>繼續觀看</h2>
+    <div class="grid" id="watching"></div>
+
+    <h2>最近看完</h2>
+    <div class="grid" id="finished"></div>
+
+    <h2>我的最愛</h2>
+    <div class="grid" id="favorites"></div>
+  </section>
+
+  <section id="libraryPage" hidden>
+    <input id="libraryQuery" aria-label="搜尋我的片庫"
+      placeholder="搜尋我的片庫…">
+
+    <div class="row">
+      <select id="filterStatus" aria-label="依狀態篩選">
+        <option value="">所有狀態</option>
+      </select>
+      <select id="filterCategory" aria-label="依分類篩選">
+        <option value="">所有分類</option>
+      </select>
+    </div>
+
+    <select id="sort" aria-label="片庫排序與最愛">
+      <option value="recent">最近更新</option>
+      <option value="rating">最高評分</option>
+      <option value="title">作品名稱</option>
+      <option value="favorite">只顯示最愛</option>
+    </select>
+
+    <div id="libraryGrid" class="grid"></div>
+  </section>
+
+  <section id="searchPage" hidden>
+    <form id="searchForm">
+      <input id="searchQuery" maxlength="100"
+        aria-label="電影或劇集名稱"
+        placeholder="輸入電影或劇集名稱…" required>
+      <button class="primary" id="searchButton">搜尋作品</button>
+    </form>
+
+    <p id="searchMsg" class="muted" role="status">
+      搜尋作品後，點擊海報即可新增。
+    </p>
+    <div class="grid" id="results"></div>
+  </section>
+
+  <section id="statsPage" hidden>
+    <div class="stats" id="allStats"></div>
+    <div class="card" id="breakdown"></div>
+  </section>
+
+  <section id="profilePage" hidden>
+    <div class="card">
+      <h2>我的帳戶</h2>
+      <p id="userEmail"></p>
+      <p class="muted">觀看紀錄儲存於雲端資料庫。</p>
+
+      <button id="refresh" class="primary">重新同步資料</button>
+      <br><br>
+      <button id="signOut" class="danger"
+        style="width:100%">登出帳戶</button>
+    </div>
+
+    <h2>關於映記</h2>
+    <div class="card muted">
+      映記 My Cinema · v1.0<br><br>
+      影視資料由 TMDB 提供。<br><br>
+      This product uses the TMDB API but is
+      not endorsed or certified by TMDB.
+    </div>
+  </section>
+</section>
+
+</main>
+
+<nav id="navigation" aria-label="主要導覽" hidden>
+  <button data-page="home" class="active"><b>⌂</b>首頁</button>
+  <button data-page="library"><b>▤</b>片庫</button>
+  <button data-page="search"><b>⊕</b>新增</button>
+  <button data-page="stats"><b>▥</b>統計</button>
+  <button data-page="profile"><b>♙</b>我的</button>
+</nav>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+  <button id="closeEditor" type="button">關閉</button>
+
+  <div id="editorPoster"></div>
+  <h2 id="editorTitle"></h2>
+  <p id="editorMeta" class="muted"></p>
+  <p id="overview"></p>
+
+  <form id="editForm">
+    <label for="category">作品分類</label>
+    <select id="category"></select>
+
+    <label for="status">觀看狀態</label>
+    <select id="status"></select>
+
+    <section id="episodeArea">
+      <label for="episodes">已觀看集數／總集數</label>
+      <div class="row">
+        <input id="episodes" type="number" min="0" value="0">
+        <input id="totalEpisodes" type="number" min="1"
+          aria-label="總集數" placeholder="總集數">
+      </div>
+      <div class="row">
+        <button type="button" id="minus">－ 1 集</button>
+        <button type="button" id="plus">＋ 1 集</button>
+      </div>
+      <br>
+    </section>
+
+    <label for="rating">我的評分（滿分 10 分）</label>
+    <input id="rating" type="number" min="0" max="10" step="0.5"
+      placeholder="尚未評分">
+
+    <label>
+      <input id="favorite" type="checkbox">
+      加入我的最愛
+    </label>
+    <br>
+
+    <label for="startDate">開始日期</label>
+    <input id="startDate" type="date">
+
+    <label for="finishDate">完成日期</label>
+    <input id="finishDate" type="date">
+
+    <label for="notes">我的觀後感</label>
+    <textarea id="notes" rows="4"
+      placeholder="寫下你的感想……"></textarea>
+
+    <p id="errorText" role="alert"></p>
+    <button id="save" class="primary">儲存紀錄</button>
+    <br><br>
+    <button id="delete" class="danger" type="button"
+      style="width:100%">刪除紀錄</button>
+  </form>
+</dialog>
+
+<div id="notice" role="status" hidden></div>
+
+  <script>
+const URL_SUPABASE = "https://owxcbnnsibivojppauag.supabase.co/rest/v1/";
+const PUBLIC_KEY = "sb_publishable_SE05zpihi-qREgmM1urEoA_lJ417SzH";
+
+const db = window.supabase.createClient(URL_SUPABASE, PUBLIC_KEY);
+const $ = id => document.getElementById(id);
+
+const statuses = ["想觀看", "觀看中", "已看完", "暫停觀看", "已棄劇"];
+const categories = [
+  "電影", "韓劇", "日劇", "美劇", "英劇", "港劇", "台劇",
+  "中國內地劇集", "泰劇", "動漫", "綜藝", "紀錄片", "其他"
+];
+
+let user = null;
+let records = [];
+let editing = null;
+let timer;
+let loadVersion = 0;
+let sessionVersion = 0;
+
+function notify(text) {
+  $("notice").textContent = text;
+  $("notice").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    $("notice").hidden = true;
+  }, 3000);
+}
+
+function options(id, list) {
+  list.forEach(value => $(id).add(new Option(value, value)));
+}
+
+options("status", statuses);
+options("filterStatus", statuses);
+options("category", categories);
+options("filterCategory", categories);
+
+function element(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+
+function poster(path, title) {
+  const fallback = () => element("div", "暫無海報", "poster fallback");
+  if (!path || !/^\/[a-zA-Z0-9_.-]+$/.test(path)) return fallback();
+
+  const img = element("img", undefined, "poster");
+  img.src = "https://image.tmdb.org/t/p/w342" + path;
+  img.alt = title;
+  img.loading = "lazy";
+  img.onerror = () => img.replaceWith(fallback());
+  return img;
+}
+
+function statBox(value, label) {
+  const box = element("div", undefined, "stat");
+  box.append(
+    element("strong", String(value)),
+    element("span", label, "muted")
+  );
+  return box;
+}
+
+function drawGrid(id, entries, search = false) {
+  const grid = $(id);
+  grid.replaceChildren();
+
+  if (!entries.length) {
+    grid.append(element(
+      "div", search ? "找不到相關作品" : "暫時沒有紀錄", "empty"
+    ));
+    return;
+  }
+
+  entries.forEach(item => {
+    const title = item.title || item.name || "未命名";
+    const box = element("button", undefined, "movie");
+    box.type = "button";
+    box.append(
+      poster(item.poster || item.poster_path, title),
+      element("div", title, "movieTitle")
+    );
+
+    let info;
+    if (search) {
+      const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+      info = [year, item.media_type === "movie" ? "電影" : "劇集"]
+        .filter(Boolean).join(" · ");
+    } else {
+      info = item.status;
+      if (item.media_type === "tv" && item.status === "觀看中") {
+        info = `${item.episodes}/${item.total_episodes || "?"} 集`;
+        if (item.total_episodes) {
+          const bar = document.createElement("progress");
+          bar.max = item.total_episodes;
+          bar.value = item.episodes;
+          bar.setAttribute("aria-label", "觀看進度");
+          box.append(bar);
+        }
+      }
+      if (item.rating != null) info += " · ★ " + item.rating;
+      if (item.favorite) info += " ♥";
+    }
+
+    box.append(element("small", info));
+    box.onclick = () => search ? openSearchResult(item) : openEditor(item);
+    grid.append(box);
+  });
+}
+
+function drawLibrary() {
+  const q = $("libraryQuery").value.trim().toLowerCase();
+  const status = $("filterStatus").value;
+  const category = $("filterCategory").value;
+  const sort = $("sort").value;
+
+  let list = records.filter(item =>
+    `${item.title} ${item.original_title || ""}`.toLowerCase().includes(q) &&
+    (!status || item.status === status) &&
+    (!category || item.category === category)
+  );
+
+  if (sort === "rating") list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  if (sort === "title") list.sort((a, b) => a.title.localeCompare(b.title, "zh-Hant"));
+  if (sort === "favorite") list = list.filter(item => item.favorite);
+
+  drawGrid("libraryGrid", list);
+}
+
+function render() {
+  const done = records.filter(item => item.status === "已看完");
+  const watching = records.filter(item => item.status === "觀看中");
+  const wanted = records.filter(item => item.status === "想觀看");
+  const favorites = records.filter(item => item.favorite);
+
+  $("homeStats").replaceChildren(
+    statBox(done.length, "已看完"),
+    statBox(watching.length, "觀看中"),
+    statBox(wanted.length, "想觀看")
+  );
+
+  drawGrid("watching", watching.slice(0, 12));
+  drawGrid("finished", done.slice(0, 12));
+  drawGrid("favorites", favorites.slice(0, 12));
+  drawLibrary();
+
+  const rated = records.filter(item => item.rating != null);
+  const average = rated.length
+    ? (rated.reduce((sum, item) => sum + Number(item.rating), 0) / rated.length).toFixed(1)
+    : "—";
+
+  $("allStats").replaceChildren(
+    statBox(records.length, "片庫總數"),
+    statBox(done.length, "已看完"),
+    statBox(average, "平均評分")
+  );
+
+  const area = $("breakdown");
+  area.replaceChildren(element("h2", "已看完作品分類"));
+
+  const counts = categories.map(category => ({
+    category,
+    count: done.filter(item => item.category === category).length
+  })).filter(item => item.count > 0).sort((a, b) => b.count - a.count);
+
+  if (!counts.length) {
+    area.append(element("p", "還沒有已看完的作品。", "muted"));
+  }
+
+  counts.forEach(({ category, count }) => {
+    area.append(element("p", `${category} · ${count} 部`));
+    const bar = document.createElement("progress");
+    bar.max = done.length;
+    bar.value = count;
+    bar.setAttribute("aria-label", category);
+    area.append(bar);
+  });
+}
+
+async function loadRecords() {
+  if (!user) return false;
+  const owner = user.id;
+  const version = ++loadVersion;
+  const all = [];
+  const size = 500;
+
+  for (let offset = 0; ; offset += size) {
+    const { data, error } = await db.from("watchlist").select("*")
+      .eq("user_id", owner)
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .range(offset, offset + size - 1);
+
+    if (version !== loadVersion || user?.id !== owner) return false;
+    if (error) {
+      notify("同步失敗：" + error.message);
+      return false;
+    }
+
+    all.push(...data);
+    if (data.length < size) break;
+  }
+
+  records = all;
+  render();
+  return true;
+}
+
+function page(name) {
+  const titles = {
+    home: "映記",
+    library: "我的片庫",
+    search: "新增作品",
+    stats: "觀看統計",
+    profile: "我的帳戶"
+  };
+
+  Object.keys(titles).forEach(key => {
+    $(key + "Page").hidden = key !== name;
+  });
+  $("pageTitle").textContent = titles[name];
+  $("subtitle").hidden = name !== "home";
+
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === name);
+  });
+
+  window.scrollTo(0, 0);
+  if (name === "search") $("searchQuery").focus();
+}
+
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.onclick = () => page(btn.dataset.page);
+});
+
+$("openSearch").onclick = () => page("search");
+
+["libraryQuery", "filterStatus", "filterCategory", "sort"].forEach(id => {
+  $(id).oninput = drawLibrary;
+});
+
+async function auth(signup) {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || password.length < 6) {
+    $("loginMsg").textContent =
+      "請輸入電郵及至少六位數的密碼。";
+    return;
+  }
+
+  $("loginMsg").textContent = "處理中…";
+
+  const result = signup
+    ? await db.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: location.origin + location.pathname }
+      })
+    : await db.auth.signInWithPassword({ email, password });
+
+  if (result.error) {
+    $("loginMsg").textContent = result.error.message;
+    return;
+  }
+
+  $("password").value = "";
+
+  $("loginMsg").textContent =
+    signup && !result.data.session
+      ? "請到電郵信箱確認註冊，再返回登入。"
+      : "";
+}
+
+$("signIn").onclick = () => auth(false);
+$("signUp").onclick = () => auth(true);
+
+$("signOut").onclick = async () => {
+  const { error } = await db.auth.signOut({ scope: "local" });
+  if (error) notify(error.message);
+};
+
+$("refresh").onclick = async () => {
+  if (await loadRecords()) notify("資料已同步");
+};
+
+db.auth.onAuthStateChange((event, session) => {
+  const nextUser = session?.user || null;
+
+  if (user?.id === nextUser?.id && event !== "INITIAL_SESSION") return;
+
+  user = nextUser;
+  sessionVersion++;
+  loadVersion++;
+  records = [];
+  editing = null;
+
+  if ($("editor").open) $("editor").close();
+
+  $("login").hidden = !!user;
+  $("app").hidden = !user;
+  $("navigation").hidden = !user;
+  $("userEmail").textContent = user?.email || "";
+
+  $("results").replaceChildren();
+  $("searchQuery").value = "";
+  $("notes").value = "";
+
+  render();
+  page("home");
+
+  if (user) setTimeout(() => loadRecords(), 0);
+});
+
+async function tmdb(body) {
+  const { data, error } = await db.functions.invoke("tmdb", { body });
+
+  if (error || data?.error) {
+    throw new Error(data?.error || "無法取得作品資料，請稍後再試。");
+  }
+
+  return data;
+}
+
+$("searchForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const query = $("searchQuery").value.trim();
+  if (!query || !user) return;
+
+  const version = sessionVersion;
+  $("searchButton").disabled = true;
+  $("searchMsg").textContent = "正在搜尋…";
+  $("results").replaceChildren();
+
+  try {
+    const data = await tmdb({ action: "search", query });
+    if (version !== sessionVersion) return;
+
+    const list = (data.results || []).filter(item =>
+      ["movie", "tv"].includes(item.media_type)
+    );
+
+    drawGrid("results", list, true);
+    $("searchMsg").textContent = `顯示 ${list.length} 個搜尋結果`;
+  } catch (error) {
+    $("searchMsg").textContent = error.message;
+  } finally {
+    $("searchButton").disabled = false;
+  }
+};
+
+function guessCategory(data, type) {
+  const genres = (data.genres || []).map(item => item.id);
+
+  if (genres.includes(16)) return "動漫";
+  if (genres.includes(99)) return "紀錄片";
+  if (type === "movie") return "電影";
+  if (genres.includes(10764) || genres.includes(10767)) return "綜藝";
+
+  const mapping = {
+    KR: "韓劇",
+    JP: "日劇",
+    US: "美劇",
+    GB: "英劇",
+    HK: "港劇",
+    TW: "台劇",
+    CN: "中國內地劇集",
+    TH: "泰劇"
+  };
+
+  return mapping[data.origin_country?.[0]] || "其他";
+}
+
+async function openSearchResult(item) {
+  if (!user) return;
+
+  const version = sessionVersion;
+  const existing = records.find(record =>
+    record.tmdb_id === item.id &&
+    record.media_type === item.media_type
+  );
+
+  if (existing) {
+    openEditor(existing);
+    return;
+  }
+
+  try {
+    const data = await tmdb({
+      action: "details",
+      id: item.id,
+      type: item.media_type
+    });
+
+    if (version !== sessionVersion) return;
+
+    openEditor({
+      tmdb_id: item.id,
+      media_type: item.media_type,
+      title: data.title || data.name || item.title || item.name,
+      original_title: data.original_title || data.original_name || "",
+      poster: data.poster_path || null,
+      overview: data.overview || "",
+      year: (data.release_date || data.first_air_date || "").slice(0, 4),
+      category: guessCategory(data, item.media_type),
+      runtime: data.runtime || null,
+      episodes: 0,
+      total_episodes: data.number_of_episodes || null,
+      status: "想觀看",
+      favorite: false
+    });
+  } catch (error) {
+    notify(error.message);
+  }
+}
+
+function openEditor(item) {
+  editing = { ...item };
+
+  $("editorPoster").replaceChildren(poster(item.poster, item.title));
+  $("editorTitle").textContent = item.title;
+  $("editorMeta").textContent = [
+    item.original_title,
+    item.year,
+    item.runtime ? item.runtime + " 分鐘" : ""
+  ].filter(Boolean).join(" · ");
+
+  $("overview").textContent = item.overview || "";
+  $("category").value = item.category || "其他";
+  $("status").value = item.status;
+  $("rating").value = item.rating ?? "";
+  $("episodes").value = item.episodes || 0;
+  $("totalEpisodes").value = item.total_episodes || "";
+  $("favorite").checked = !!item.favorite;
+  $("startDate").value = item.start_date || "";
+  $("finishDate").value = item.finish_date || "";
+  $("notes").value = item.notes || "";
+  $("episodeArea").hidden = item.media_type !== "tv";
+  $("delete").hidden = !item.id;
+  $("errorText").textContent = "";
+
+  if (!$("editor").open) $("editor").showModal();
+  $("editor").scrollTop = 0;
+}
+
+$("closeEditor").onclick = () => $("editor").close();
+
+function updateEpisodes(change) {
+  const current = Number($("episodes").value || 0);
+  const max = Number($("totalEpisodes").value) || Infinity;
+  $("episodes").value = Math.min(max, Math.max(0, current + change));
+}
+
+$("minus").onclick = () => updateEpisodes(-1);
+$("plus").onclick = () => updateEpisodes(1);
+
+$("editForm").onsubmit = async event => {
+  event.preventDefault();
+  if (!editing || !user) return;
+
+  const version = sessionVersion;
+  const old = editing;
+  const isTV = old.media_type === "tv";
+  const total = isTV ? Number($("totalEpisodes").value) || null : null;
+  const episodes = isTV ? Number($("episodes").value) || 0 : 0;
+  const status = $("status").value;
+  const ratingText = $("rating").value;
+  const rating = ratingText === "" ? null : Number(ratingText);
+
+  if (total && episodes > total) {
+    $("errorText").textContent = "已觀看集數不能超過總集數。";
+    return;
+  }
+
+  if (rating !== null && (rating < 0 || rating > 10)) {
+    $("errorText").textContent = "評分請填寫 0 至 10 分。";
+    return;
+  }
+
+  const start = $("startDate").value || null;
+  const finish = $("finishDate").value || null;
+
+  if (start && finish && start > finish) {
+    $("errorText").textContent = "完成日期不能早於開始日期。";
+    return;
+  }
+
+  const payload = {
+    user_id: user.id,
+    tmdb_id: old.tmdb_id,
+    media_type: old.media_type,
+    title: old.title,
+    original_title: old.original_title,
+    poster: old.poster,
+    year: old.year,
+    overview: old.overview,
+    runtime: old.runtime,
+    category: $("category").value,
+    status,
+    total_episodes: total,
+    episodes: status === "已看完" && total ? total : episodes,
+    rating,
+    favorite: $("favorite").checked,
+    start_date: start,
+    finish_date: finish,
+    notes: $("notes").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  $("save").disabled = true;
+  $("errorText").textContent = "";
+
+  const result = old.id
+    ? await db.from("watchlist").update(payload)
+        .eq("id", old.id).eq("user_id", user.id).select().single()
+    : await db.from("watchlist").insert(payload).select().single();
+
+  $("save").disabled = false;
+  if (version !== sessionVersion) return;
+
+  if (result.error) {
+    $("errorText").textContent =
+      result.error.code === "23505"
+        ? "這部作品已存在，請重新同步片庫。"
+        : result.error.message;
+    return;
+  }
+
+  $("editor").close();
+  notify("已儲存至雲端");
+  await loadRecords();
+};
+
+$("delete").onclick = async () => {
+  if (!editing?.id || !user) return;
+  if (!confirm("確定要刪除這部作品的紀錄嗎？")) return;
+
+  const version = sessionVersion;
+  const { error } = await db.from("watchlist").delete()
+    .eq("id", editing.id).eq("user_id", user.id);
+
+  if (version !== sessionVersion) return;
+
+  if (error) {
+    $("errorText").textContent = error.message;
+    return;
+  }
+
+  $("editor").close();
+  notify("紀錄已刪除");
+  await loadRecords();
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && user) loadRecords();
+});
+</script>
+</body>
 </html>
